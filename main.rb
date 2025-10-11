@@ -2,18 +2,31 @@ require 'dotenv/load'
 require 'httparty'
 require 'json'
 
-#GET to connect to canvas
-response = HTTParty.get("https://canvas.instructure.com/api/v1/courses?access_token=#{ENV['ACCESS_TOKEN']}")
+THE_URL = "https://osu.instructure.com/api/v1"
+ACCESS_TOKEN = ENV['ACCESS_TOKEN']
+HEADERS = {
+    "Authorization" => "Bearer #{ACCESS_TOKEN}"
+}
 
-#if successful connection
-if response.code == 200
+resp = HTTParty.get("#{THE_URL}/users/self/courses?per_page=100&include[]=enrollments&include[]=total_scores", headers: HEADERS)
 
-    courses = JSON.parse(response.body)
+if(resp.code == 200)
+    courses = JSON.parse(resp.body)
+    counter = 0
+    courses.each do |course|
+        course_name = course['name']
+        enrollments = course['enrollments']
+        next unless enrollments && enrollments.any?
 
-    courses.each_with_index do |course, i|
-        puts "#{i + 1}. Name: #{course['name']}"
+        enrollment = enrollments.find { |x| x['type'] == 'student'}
+        next unless enrollment
 
+        grade = enrollment['computed_current_grade'] || 'N/A'
+        counter = counter + 1 
+        puts "#{counter}. Class: #{course_name}, Grade: #{grade}" 
     end
 else
-    puts "error connecting to canvas: Response code #{response.code}"
+    puts "Error connecting to canvas: error code #{resp.code}"
 end
+
+
