@@ -2,8 +2,10 @@ require 'dotenv/load'
 require 'httparty'
 require 'json'
 
+
+url = "https://canvas.instructure.com/api/v1/courses"
 #GET to connect to canvas
-response = HTTParty.get("https://canvas.instructure.com/api/v1/courses?access_token=#{ENV['ACCESS_TOKEN']}")
+response = HTTParty.get(url, headers: {"Authorization" => "Bearer #{ENV['ACCESS_TOKEN']}"} )
 
 #if successful connection
 if response.code == 200
