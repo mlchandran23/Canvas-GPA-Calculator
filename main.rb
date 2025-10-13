@@ -1,6 +1,7 @@
 require 'dotenv/load'
 require 'httparty'
 require 'json'
+require 'date'
 
 THE_URL = "https://osu.instructure.com/api/v1"
 ACCESS_TOKEN = ENV['API_KEY']
@@ -8,9 +9,8 @@ HEADERS = {
     "Authorization" => "Bearer #{ACCESS_TOKEN}"
 }
 
-
-
 resp = HTTParty.get("#{THE_URL}/users/self/courses?per_page=100&include[]=enrollments&include[]=total_scores", headers: HEADERS)
+
 
 # choice 1 --> current gpa
 def currentGPA(courses)
@@ -112,6 +112,59 @@ def findClasses(courses)
     end
 end
 
+# choice 4 --> see upcoming assignments based on course
+def findUpcomingAssignments(courses)
+    #ask user for specific course
+    
+    #pattern for COURSE 1234
+    pattern = /\A[A-Z]+ \d{4}\z/
+
+    #repeat prompt until proper input
+    given_course=nil
+    until given_course=~pattern
+        puts "Enter Class Name and Number: Example (CSE 1234)"
+        given_course=gets.chomp
+    end
+
+    #find course
+    is_course = courses.find {|course| course['name'].to_s.include?(given_course)}
+
+    id = 0
+    unless is_course == nil 
+        id = is_course['id'].to_i
+    else
+        puts "Course not found"
+
+        #exits if the course is not found
+        return
+    end
+
+    response = HTTParty.get("#{THE_URL}/users/self/courses/#{id}/assignments", headers: HEADERS)
+
+    #if successful connection
+    if response.code == 200
+       assignments = JSON.parse(response.body)
+       
+       puts "Upcoming Assignments: "
+       any_upcoming = false
+
+       #find assignments that are upcoming and print out name and due date
+       assignments.each do |assignment|
+            if assignment['due_at'] != nil && DateTime.parse(assignment['due_at']) > DateTime.now
+                due_date = assignment['due_at'].split("T")[0]
+                name = assignment['name']
+                any_upcoming = true
+                puts name + " (Due on: " + due_date + ")"
+            end
+        end
+
+        puts "None" unless any_upcoming
+    else
+        puts "error connecting to canvas: Response code #{response.code}"
+    end
+    
+end
+
 #if successful connection
 if resp.code == 200
 
@@ -119,7 +172,7 @@ if resp.code == 200
 
     # continuously ask user for options
     while true
-        puts "Pick A Choice\n 1.) See Current GPA \n 2.) See Grade For Certain Class \n 3.) See All Classes \n 4.) Exit Program"
+        puts "Pick A Choice\n 1.) See Current GPA \n 2.) See Grade For Certain Class \n 3.) See All Classes \n 4.) See Upcoming Assignments For Certain Class \n 5.) Exit Program"
         choice = gets.chomp.to_i
 
         case choice
@@ -132,6 +185,8 @@ if resp.code == 200
         when 3
             findClasses(courses)
         when 4
+            findUpcomingAssignments(courses)
+        when 5
             puts "Ending Program..."
             break
         else
