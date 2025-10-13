@@ -116,8 +116,8 @@ end
 def findUpcomingAssignments(courses)
     #ask user for specific course
     
-    #pattern for COURSE (1234.00|1234)
-    pattern = /\A[A-Z]+ \d{4}(\.\d{2})?\z/
+    #pattern for COURSE (1234.00|1234) with H,E,T,S suffix option
+    pattern = /\A[A-Z]+ \d{4}(\.\d{2})?(H|E|T|S)?\z/
 
     #repeat prompt until proper input
     given_course=nil
@@ -136,7 +136,6 @@ def findUpcomingAssignments(courses)
     unless is_course == nil 
         #grab course id
         id = is_course['id'].to_i
-        puts id
     else
         puts "Course not found"
 
