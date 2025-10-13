@@ -1,0 +1,8 @@
+#Project3-Group3
+Installation Instructions:
+The user must run bundle install within their Linux environment and install HTTParty for the program to run. 
+Furthermore, the User must save a Canvas API key in their .env file under the variable name "ACCESS_TOKEN" to properly interact with the Canvas API.
+
+Code prompts user with 4 options:
+
+Choice 1: The program uses ACCESS_KEY to get access to course data under the user's ID, then checks the current grade for each course taken, calculating the GPA based on the letter grade represented. 
