@@ -116,8 +116,8 @@ end
 def findUpcomingAssignments(courses)
     #ask user for specific course
     
-    #pattern for COURSE 1234
-    pattern = /\A[A-Z]+ \d{4}\z/
+    #pattern for COURSE (1234.00|1234)
+    pattern = /\A[A-Z]+ \d{4}(\.\d{2})?\z/
 
     #repeat prompt until proper input
     given_course=nil
@@ -126,12 +126,17 @@ def findUpcomingAssignments(courses)
         given_course=gets.chomp
     end
 
-    #find course
-    is_course = courses.find {|course| course['name'].to_s.include?(given_course)}
+    #find course by its course code and only use the course if it matches exactly
+    is_course = courses.find do |course| 
+        course_code = course['course_code'].split(" ") #-> [COURSE, 1234, AU2025]
+        course_code[0..1].join(" ") == given_course
+    end
 
     id = 0
     unless is_course == nil 
+        #grab course id
         id = is_course['id'].to_i
+        puts id
     else
         puts "Course not found"
 
@@ -139,6 +144,7 @@ def findUpcomingAssignments(courses)
         return
     end
 
+    #get call to get course specific assignments
     response = HTTParty.get("#{THE_URL}/users/self/courses/#{id}/assignments", headers: HEADERS)
 
     #if successful connection
