@@ -5,7 +5,7 @@ Furthermore, the User must save a Canvas API key in their .env file under the va
 
 ## Code prompts user with 4 options:
 
-### Choice 1: The program uses ACCESS_KEY to get access to course data under the user's ID, then checks the current grade for each course taken, calculating the GPA based on the letter grade represented. 
+### Choice 1: The program uses ACCESS_KEY to get access to course data under the user's ID, then checks the current grade for each course taken, calculating the GPA based on the letter grade represented. Along with getting your GPA the first option also prints a reaction to your GPA in the form of an emoji. This is done via the reactToGPA method.
 
 ### Choice 2 (Find Grade For Certain Class) : This choice allows the user to type in a certain class name and returns their grade and a fun cat fact along with it. 
 
