@@ -192,3 +192,5 @@ if resp.code == 200
 else
     puts "error connecting to canvas: Response code #{resp.code}"
 end
+
+>>>>>>> 51606f6e5dfd35318ad744f5223cd86e67342428
