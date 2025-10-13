@@ -2,6 +2,7 @@ require 'dotenv/load'
 require 'httparty'
 require 'json'
 
+# canvas api
 THE_URL = "https://osu.instructure.com/api/v1"
 ACCESS_TOKEN = ENV['API_KEY']
 HEADERS = {
@@ -83,32 +84,27 @@ end
 # chocie 2 --> See grade for specfic class taken
 def findClassGrade(courses)
 
-    # first ask the user for the specific class
-    puts "Enter Class Name and Number: Example (CSE 1234)"
-    studentClass = gets.chomp.upcase 
+    resp2 = HTTParty.get("https://meowfacts.herokuapp.com/")
 
-    # use regex to somehow check it with classes within json
-    courses.each do |course|
-        className = course['name']
-        
-        if course['name'].to_s.upcase.include?(studentClass)
-            puts "Your grade in #{course['name']} is #{course['enrollments'][0]['computed_final_score']}"
-        end
+    if resp2.code == 200 
+        data = JSON.parse(resp2.body)
 
+        # first ask the user for the specific class
+        puts "Enter Class Name and Number: Example (CSE 1234)"
+        studentClass = gets.chomp.upcase 
 
-        
-         
-        # if course['enrollments']
-        #     enrollment = course['enrollments'][0]
-
-        #     if enrollment
-        #         grade = enrollment['computed_final_score']
-        #         if grade
-        #             puts "#{className} #{enrollment['computed_final_score']}"
-        #         end    
-        #     end
-        # end
+        # use regex to somehow check it with classes within json
+        courses.each do |course|
+            className = course['name']
             
+            if course['name'].to_s.upcase.include?(studentClass)
+                puts "Your grade in #{course['name']} is #{course['enrollments'][0]['computed_current_score']}"
+                puts "Enjot this cat fact: #{data["data"][0]}"
+            end
+                
+        end
+    else 
+        puts "error connecting to cat facts: Response code #{resp2.code}"
     end
 
    
