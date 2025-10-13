@@ -117,9 +117,15 @@ def findClassGrade(courses)
     if resp2.code == 200 
         data = JSON.parse(resp2.body)
 
-        # first ask the user for the specific class
-        puts "Enter Class Name and Number: Example (CSE 1234)"
-        studentClass = gets.chomp.upcase 
+        #pattern for COURSE (1234.00|1234) with H,E,T,S suffix option
+        pattern = /\A[A-Z]+ \d{4}(\.\d{2})?(H|E|T|S)?\z/
+
+        #repeat prompt until proper input
+        studentClass=nil
+        until studentClass=~pattern
+            puts "Enter Class Name and Number: Example (CSE 1234)"
+            studentClass=gets.chomp
+        end
 
         # use regex to somehow check it with classes within json
         courses.each do |course|
@@ -127,7 +133,7 @@ def findClassGrade(courses)
             
             if course['name'].to_s.upcase.include?(studentClass)
                 puts "Your grade in #{course['name']} is #{course['enrollments'][0]['computed_current_score']}"
-                puts "Enjot this cat fact: #{data["data"][0]}"
+                puts "Enjoy this cat fact: #{data["data"][0]}"
             end
                 
         end
@@ -163,7 +169,7 @@ def findUpcomingAssignments(courses)
 
     #find course by its course code and only use the course if it matches exactly
     is_course = courses.find do |course| 
-        course_code = course['course_code'].split(" ") #-> [COURSE, 1234, AU2025]
+        course_code = course['course_code'].to_s.split(" ") #-> [COURSE, 1234, AU2025]
         course_code[0..1].join(" ") == given_course
     end
 
