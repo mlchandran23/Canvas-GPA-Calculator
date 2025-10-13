@@ -3,8 +3,9 @@ require 'httparty'
 require 'json'
 require 'date'
 
+
 THE_URL = "https://osu.instructure.com/api/v1"
-ACCESS_TOKEN = ENV['API_KEY']
+ACCESS_TOKEN = ENV['ACCESS_TOKEN']
 HEADERS = {
     "Authorization" => "Bearer #{ACCESS_TOKEN}"
 }
@@ -67,6 +68,44 @@ def currentGPA(courses)
     finalGpa = gpa.truncate(2)
 
     return finalGpa
+end
+
+# gpa reaction --> Creates a web page reacting to your GPA
+def reactToGPA(finalGpa)
+
+    #Finds an apropriate reaction based on GPA
+    reaction = ""
+
+    case
+    when finalGpa < 2
+        reaction = "face-sick"
+    when finalGpa < 3
+        reaction = "face-negative"
+    when finalGpa < 3.5
+        reaction = "face-neutral"
+    when finalGpa <= 4
+        reaction = "face-positive"
+    end
+
+    #Gets a random emoji from a groupbased on the reaction
+    emoji_response = HTTParty.get("https://emojihub.yurace.pro/api/random/group/#{reaction}")
+    
+    if emoji_response.code == 200
+
+        #Gets the unicode from the response and prints the result
+        parsed_emoji_response = JSON.parse(emoji_response.body)
+        
+        unicode = parsed_emoji_response['unicode'][0]
+
+        hex_code = unicode.sub('U+', '')
+        emoji = hex_code.to_i(16).chr('UTF-8')
+        puts "Incoming GPA reaction...."
+        puts "#{emoji}"
+
+    else
+        puts "error connecting to emoji hub: Response code #{resp.code}"
+    end
+
 end
 
 # chocie 2 --> See grade for specfic class taken
@@ -184,6 +223,8 @@ if resp.code == 200
         when 1
             gpa = currentGPA(courses)
             puts " Your current GPA is: #{gpa}"
+            
+            reactToGPA(gpa)
         when 2
             classAndGrade = findClassGrade(courses)
             #puts "Your grade for #{classAndGrade[0]} is #{classAndGrade[1]}"
