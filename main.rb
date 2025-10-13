@@ -1,80 +1,8 @@
-
 require 'dotenv/load'
 require 'httparty'
 require 'json'
 
-<<<<<<< HEAD
-#GET to connect to canvas
-course_response = HTTParty.get("https://canvas.instructure.com/api/v1/courses?include[]=total_scores&per_page=100&access_token=#{ENV['ACCESS_TOKEN']}")
 
-#creates two arrays to store final grade and credit hours for each course
-grades = Array.new()
-credit_hours = Array.new()
-
-#if successful connection
-if course_response.code == 200
-
-    courses = JSON.parse(course_response.body)
-
-    courses.each_with_index do |course, i|
-	enrollment = course['enrollments'].first
-
-	if enrollment	
-		final_grade = enrollment['computed_final_score']
-		
-		if final_grade
-			puts "#{i + 1}. Course: #{course['name']} Grade: #{enrollment['computed_final_score']}"
-			grades.push(final_grade)
-			puts "Credit Hours: "
-			credit_hours.push(gets.chomp.to_i)
-		end
-	end
-	
-    end
-
-    total_credit_hours = 0
-    gpa = 0
-    credit_hours.each_with_index do |hours, i|
-	    total_credit_hours += hours
-
-	    grade = grades.at(i)
-
-	    case
-	    when grade < 60 
-		    gpa += 0 * hours	
-	    when grade < 67
-		    gpa += 1 * hours
-	    when grade < 70
-		    gpa += 1.3 * hours
-	    when grade < 73
-		    gpa += 1.7 * hours
-	    when grade < 77
-		    gpa += 2.0 * hours
-	    when grade < 80
-		    gpa += 2.3 * hours
-	    when grade < 83
-		    gpa += 2.7 * hours
-	    when grade < 87
-		    gpa += 3.0 * hours
-	    when grade < 90
-		    gpa += 3.3 * hours
-	    when grade < 93
-		    gpa += 3.7 * hours
-	    when grade >= 93
-		    gpa += 4.0 * hours
-	end
-
-    end
-    
-    gpa = gpa/total_credit_hours
-    puts "GPA: #{gpa}"
-
-
-
-else
-    puts "error connecting to canvas: Response code #{courses__response.code}"
-end
-=======
 THE_URL = "https://osu.instructure.com/api/v1"
 ACCESS_TOKEN = ENV['API_KEY']
 HEADERS = {
@@ -153,6 +81,40 @@ def currentGPA(courses)
     return finalGpa
 end
 
+# gpa reaction --> Creates a web page reacting to your GPA
+def reactToGPA(finalGpa)
+
+    reaction = ""
+
+    case
+    when finalGpa < 2
+        reaction = "face-sick"
+    when finalGpa < 3
+        reaction = "face-negative"
+    when finalGpa < 3.5
+        reaction = "face-neutral"
+    when finalGpa <= 4
+        reaction = "face-positive"
+    end
+
+    emoji_response = HTTParty.get("https://emojihub.yurace.pro/api/random/group/#{reaction}")
+
+    if emoji_response.code == 200
+        parsed_emoji_response = JSON.parse(emoji_response.body)
+        
+        unicode = parsed_emoji_response['unicode'][0]
+
+        hex_code = unicode.string.sub('U+', '')
+        emoji = hex_code.to_i(16).chr('UTF-8')
+        puts "In coming GPA reaction...."
+        puts "#{emoji}"
+
+    else
+        puts "error connecting to emoji hub: Response code #{resp.code}"
+    end
+
+end
+
 # chocie 2 --> See grade for specfic class taken
 def findClassGrade(courses)
 
@@ -210,6 +172,8 @@ if resp.code == 200
         when 1
             gpa = currentGPA(courses)
             puts " Your current GPA is: #{gpa}"
+            
+            reactToGPA(gpa)
         when 2
             classAndGrade = findClassGrade(courses)
             #puts "Your grade for #{classAndGrade[0]} is #{classAndGrade[1]}"
@@ -228,5 +192,3 @@ if resp.code == 200
 else
     puts "error connecting to canvas: Response code #{resp.code}"
 end
-
->>>>>>> 51606f6e5dfd35318ad744f5223cd86e67342428
