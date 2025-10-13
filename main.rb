@@ -4,7 +4,7 @@ require 'json'
 
 
 THE_URL = "https://osu.instructure.com/api/v1"
-ACCESS_TOKEN = ENV['API_KEY']
+ACCESS_TOKEN = ENV['ACCESS_TOKEN']
 HEADERS = {
     "Authorization" => "Bearer #{ACCESS_TOKEN}"
 }
@@ -84,6 +84,7 @@ end
 # gpa reaction --> Creates a web page reacting to your GPA
 def reactToGPA(finalGpa)
 
+    #Finds an apropriate reaction based on GPA
     reaction = ""
 
     case
@@ -97,16 +98,19 @@ def reactToGPA(finalGpa)
         reaction = "face-positive"
     end
 
+    #Gets a random emoji from a groupbased on the reaction
     emoji_response = HTTParty.get("https://emojihub.yurace.pro/api/random/group/#{reaction}")
-
+    
     if emoji_response.code == 200
+
+        #Gets the unicode from the response and prints the result
         parsed_emoji_response = JSON.parse(emoji_response.body)
         
         unicode = parsed_emoji_response['unicode'][0]
 
-        hex_code = unicode.string.sub('U+', '')
+        hex_code = unicode.sub('U+', '')
         emoji = hex_code.to_i(16).chr('UTF-8')
-        puts "In coming GPA reaction...."
+        puts "Incoming GPA reaction...."
         puts "#{emoji}"
 
     else
@@ -193,4 +197,3 @@ else
     puts "error connecting to canvas: Response code #{resp.code}"
 end
 
->>>>>>> 51606f6e5dfd35318ad744f5223cd86e67342428
