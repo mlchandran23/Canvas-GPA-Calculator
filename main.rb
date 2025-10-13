@@ -91,21 +91,12 @@ def findClassGrade(courses)
     courses.each do |course|
         className = course['name']
         
-        if studentClass =~ /#{className}/
-            selectedCourse = course[studentClass]
-
-            if selectedCourse
-                enrollment = selectedCourse['enrollments'][0]
-            end
-
-            if enrollment
-                grade = enrollment['computed_final_score']
-                if grade
-                    puts "#{className} #{enrollment['computed_final_score']}"
-                end    
-            end
-
+        if course['name'].to_s.upcase.include?(studentClass)
+            puts "Your grade in #{course['name']} is #{course['enrollments'][0]['computed_final_score']}"
         end
+
+
+        
          
         # if course['enrollments']
         #     enrollment = course['enrollments'][0]
@@ -126,6 +117,10 @@ end
 
 # choice 3 --> see all classes
 def findClasses(courses)
+    courses.each do |course|
+        className = course['name']
+        puts className
+    end
 end
 
 #if successful connection
@@ -146,6 +141,7 @@ if resp.code == 200
             classAndGrade = findClassGrade(courses)
             #puts "Your grade for #{classAndGrade[0]} is #{classAndGrade[1]}"
         when 3
+            findClasses(courses)
         when 4
             puts "Ending Program..."
             break
